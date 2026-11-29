@@ -46,7 +46,7 @@ class Patterns extends Value
                 continue;
             }
 
-            if (strlen($line) < self::MIN_PATTERN_LENGTH) {
+            if (mb_strlen($line) < self::MIN_PATTERN_LENGTH) {
                 throw new LocalizedException(
                     __(
                         'Exclude pattern "%1" is too short: use at least %2 characters.',
@@ -59,13 +59,14 @@ class Patterns extends Value
             $patterns[] = $line;
         }
 
+        $patterns = array_values(array_unique($patterns));
         if (count($patterns) > self::MAX_PATTERNS) {
             throw new LocalizedException(
                 __('Too many exclude patterns: use at most %1 patterns.', self::MAX_PATTERNS)
             );
         }
 
-        $this->setValue(implode("\n", array_unique($patterns)));
+        $this->setValue(implode("\n", $patterns));
 
         return parent::beforeSave();
     }
