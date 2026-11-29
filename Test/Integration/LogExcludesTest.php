@@ -5,7 +5,10 @@ namespace Yireo\LogExcludes\Test\Integration;
 use Magento\Framework\Logger\Monolog;
 use Magento\TestFramework\Helper\Bootstrap;
 use Monolog\Handler\TestHandler;
+use Monolog\Level;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Yireo\LogExcludes\Util\MessageMatcher;
 
 final class LogExcludesTest extends TestCase
@@ -77,5 +80,78 @@ final class LogExcludesTest extends TestCase
 
         $this->assertFalse($this->handler->hasCriticalThatContains('LogExcludesTestPattern'));
         $this->assertTrue($this->handler->hasEmergencyThatContains('LogExcludesTestPattern'));
+    }
+
+    /**
+     * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     */
+    public function testMatchingRecordAtMinimumLevelIsWritten(): void
+    {
+        $this->logger->error('Message with LogExcludesTestPattern');
+
+        $this->assertTrue($this->handler->hasErrorThatContains('LogExcludesTestPattern'));
+    }
+
+    /**
+     * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     */
+    public function testNothingIsExcludedWithoutPatterns(): void
+    {
+        $this->logger->info('Message with LogExcludesTestPattern');
+
+        $this->assertTrue($this->handler->hasInfoThatContains('LogExcludesTestPattern'));
+    }
+
+    /**
+     * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     */
+    public function testLevelEnumIsSupported(): void
+    {
+        $this->logger->log(Level::Info, 'Message with LogExcludesTestPattern');
+        $this->logger->log(Level::Error, 'Message with LogExcludesTestPattern');
+
+        $this->assertFalse($this->handler->hasInfoThatContains('LogExcludesTestPattern'));
+        $this->assertTrue($this->handler->hasErrorThatContains('LogExcludesTestPattern'));
+    }
+
+    /**
+     * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture default/yireo_logexcludes/general/min_level 600
+     * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     */
+    public function testExceptionMessageIsExcluded(): void
+    {
+        $this->logger->critical(new RuntimeException('Exception with LogExcludesTestPattern'));
+        $this->logger->critical(new RuntimeException('Other exception'));
+
+        $this->assertFalse($this->handler->hasCriticalThatContains('LogExcludesTestPattern'));
+        $this->assertTrue($this->handler->hasCriticalThatContains('Other exception'));
+    }
+
+    /**
+     * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     */
+    public function testApplicationLoggerIsFiltered(): void
+    {
+        $monolog = Bootstrap::getObjectManager()->get(Monolog::class);
+        $logger = Bootstrap::getObjectManager()->get(LoggerInterface::class);
+
+        $monolog->pushHandler($this->handler);
+        try {
+            $logger->info('Message with LogExcludesTestPattern');
+            $logger->info('Other message');
+        } finally {
+            $monolog->popHandler();
+        }
+
+        $this->assertFalse($this->handler->hasInfoThatContains('LogExcludesTestPattern'));
+        $this->assertTrue($this->handler->hasInfoThatContains('Other message'));
     }
 }

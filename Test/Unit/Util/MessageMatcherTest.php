@@ -104,6 +104,89 @@ final class MessageMatcherTest extends TestCase
         $this->assertTrue($matcher->match(Level::Info->value, 'Foobar'));
     }
 
+    public function testMatchingIsCaseSensitive(): void
+    {
+        $matcher = new MessageMatcher($this->createConfig(true, Level::Error->value, ['Foobar']));
+
+        $this->assertFalse($matcher->match(Level::Info->value, 'foobar happened'));
+    }
+
+    public function testAnyOfMultiplePatternsMatches(): void
+    {
+        $matcher = new MessageMatcher($this->createConfig(true, Level::Error->value, ['Foobar', 'Barfoo']));
+
+        $this->assertTrue($matcher->match(Level::Info->value, 'Foobar'));
+        $this->assertTrue($matcher->match(Level::Info->value, 'Barfoo'));
+        $this->assertFalse($matcher->match(Level::Info->value, 'Other'));
+    }
+
+    public function testEmptyPatternListNeverMatches(): void
+    {
+        $matcher = new MessageMatcher($this->createConfig(true, Level::Error->value, []));
+
+        $this->assertFalse($matcher->match(Level::Info->value, 'Foobar'));
+    }
+
+    public function testDisabledConfigIsLoadedOncePerRequest(): void
+    {
+        $config = $this->createConfig(false, Level::Error->value, ['Foobar']);
+        $config->expects($this->once())->method('isEnabled');
+        $config->expects($this->never())->method('getPatterns');
+
+        $matcher = new MessageMatcher($config);
+        $matcher->match(Level::Info->value, 'Foobar');
+        $matcher->match(Level::Info->value, 'Foobar');
+    }
+
+    public function testFailingConfigIsRetried(): void
+    {
+        $config = $this->createMock(Config::class);
+        $calls = 0;
+        $config->method('isEnabled')->willReturnCallback(function () use (&$calls) {
+            if ($calls++ === 0) {
+                throw new RuntimeException('Broken');
+            }
+
+            return true;
+        });
+        $config->method('getMinimumLevel')->willReturn(Level::Error->value);
+        $config->method('getPatterns')->willReturn(['Foobar']);
+
+        $matcher = new MessageMatcher($config);
+
+        $this->assertFalse($matcher->match(Level::Info->value, 'Foobar'));
+        $this->assertTrue($matcher->match(Level::Info->value, 'Foobar'));
+    }
+
+    public function testRunUnfilteredRestoresFilteringAfterException(): void
+    {
+        $matcher = new MessageMatcher($this->createConfig(true, Level::Error->value, ['Foobar']));
+
+        try {
+            $matcher->runUnfiltered(function () {
+                throw new RuntimeException('Broken');
+            });
+        } catch (RuntimeException) {
+        }
+
+        $this->assertTrue($matcher->match(Level::Info->value, 'Foobar'));
+    }
+
+    public function testNestedRunUnfilteredKeepsOuterBypass(): void
+    {
+        $matcher = new MessageMatcher($this->createConfig(true, Level::Error->value, ['Foobar']));
+        $result = null;
+
+        $matcher->runUnfiltered(function () use ($matcher, &$result) {
+            $matcher->runUnfiltered(function () {
+            });
+            $result = $matcher->match(Level::Info->value, 'Foobar');
+        });
+
+        $this->assertFalse($result);
+        $this->assertTrue($matcher->match(Level::Info->value, 'Foobar'));
+    }
+
     private function createConfig(bool $enabled, int $minimumLevel, array $patterns): Config&MockObject
     {
         $config = $this->createMock(Config::class);
