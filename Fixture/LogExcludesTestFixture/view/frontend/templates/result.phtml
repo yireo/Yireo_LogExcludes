@@ -1,0 +1,17 @@
+<?php declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+$written = (bool)$block->getData('written');
+$level = (string)$block->getData('level');
+?>
+<div id="logexcludes-test-result" data-written="<?= $written ? '1' : '0' ?>">
+    <?php if ($written): ?>
+        <?= $escaper->escapeHtml(__('Log record of level %1 was written', $level)) ?>
+    <?php else: ?>
+        <?= $escaper->escapeHtml(__('Log record of level %1 was excluded', $level)) ?>
+    <?php endif ?>
+</div>
