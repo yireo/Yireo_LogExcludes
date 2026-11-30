@@ -5,6 +5,7 @@ namespace Yireo\LogExcludesTestFixture\Controller\Index;
 use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Logger\Monolog;
+use Magento\Framework\View\Element\AbstractBlock;
 use Magento\Framework\View\Result\Page;
 use Magento\Framework\View\Result\PageFactory;
 use Monolog\Handler\TestHandler;
@@ -37,9 +38,11 @@ class Log implements HttpGetActionInterface
 
         $page = $this->pageFactory->create();
         $page->getConfig()->getTitle()->set('LogExcludes Test');
-        $page->getLayout()->getBlock('logexcludes.test.result')
-            ?->setData('level', $level->getName())
-            ->setData('written', $handler->hasRecords($level));
+        $block = $page->getLayout()->getBlock('logexcludes.test.result');
+        if ($block instanceof AbstractBlock) {
+            $block->setData('level', $level->getName());
+            $block->setData('written', $handler->hasRecords($level));
+        }
 
         return $page;
     }

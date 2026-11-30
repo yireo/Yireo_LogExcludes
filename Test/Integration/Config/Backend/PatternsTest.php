@@ -2,6 +2,7 @@
 
 namespace Yireo\LogExcludes\Test\Integration\Config\Backend;
 
+use Magento\Config\Model\ResourceModel\Config\Data as ConfigResource;
 use Magento\Framework\App\Config\ReinitableConfigInterface;
 use Magento\Framework\App\Config\Storage\WriterInterface;
 use Magento\Framework\Exception\LocalizedException;
@@ -122,7 +123,7 @@ final class PatternsTest extends TestCase
         try {
             $logger->info('Before Yireo_LogExcludes: exclude');
             $backendModel = $this->createBackendModel('FreshPattern123');
-            $backendModel->getResource()->save($backendModel);
+            Bootstrap::getObjectManager()->get(ConfigResource::class)->save($backendModel);
             Bootstrap::getObjectManager()->get(ReinitableConfigInterface::class)->reinit();
             $logger->info('After FreshPattern123');
             $logger->info('After Yireo_LogExcludes: exclude');
@@ -151,7 +152,7 @@ final class PatternsTest extends TestCase
 
         try {
             $backendModel = $this->createBackendModel('Foobar123');
-            $backendModel->getResource()->save($backendModel);
+            Bootstrap::getObjectManager()->get(ConfigResource::class)->save($backendModel);
         } finally {
             $logger->popHandler();
         }

@@ -15,7 +15,13 @@ const patternsField = '#yireo_logexcludes_general_patterns';
 
 test.describe('LogExcludes configuration', function () {
     test.beforeEach(async function ({page}) {
-        await configure(page, {config: {'yireo_logexcludes/general/enabled': 0, 'yireo_logexcludes/general/patterns': ''}});
+        await configure(page, {
+            config: {
+                'yireo_logexcludes/general/enabled': 0,
+                'yireo_logexcludes/general/min_level': 400,
+                'yireo_logexcludes/general/patterns': '',
+            },
+        });
     });
 
     test('shows the level and patterns only when enabled', async function ({page}) {
