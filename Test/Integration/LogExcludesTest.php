@@ -140,18 +140,27 @@ final class LogExcludesTest extends TestCase
      */
     public function testApplicationLoggerIsFiltered(): void
     {
-        $monolog = Bootstrap::getObjectManager()->get(Monolog::class);
-        $logger = Bootstrap::getObjectManager()->get(LoggerInterface::class);
+        $logger = $this->getApplicationLogger();
 
-        $monolog->pushHandler($this->handler);
+        $logger->pushHandler($this->handler);
         try {
             $logger->info('Message with LogExcludesTestPattern');
             $logger->info('Other message');
         } finally {
-            $monolog->popHandler();
+            $logger->popHandler();
         }
 
         $this->assertFalse($this->handler->hasInfoThatContains('LogExcludesTestPattern'));
         $this->assertTrue($this->handler->hasInfoThatContains('Other message'));
+    }
+
+    private function getApplicationLogger(): Monolog
+    {
+        $logger = Bootstrap::getObjectManager()->get(LoggerInterface::class);
+        if (!$logger instanceof Monolog) {
+            $this->fail('The application logger is no Monolog instance');
+        }
+
+        return $logger;
     }
 }
