@@ -9,6 +9,7 @@ use Magento\Framework\Logger\Monolog;
 use Magento\TestFramework\Helper\Bootstrap;
 use Monolog\Handler\TestHandler;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Yireo\LogExcludes\Config\Backend\Patterns;
 use Yireo\LogExcludes\Config\Config;
 use Yireo\LogExcludes\Util\MessageMatcher;
@@ -115,7 +116,7 @@ final class PatternsTest extends TestCase
         ]);
 
         $handler = new TestHandler();
-        $logger = Bootstrap::getObjectManager()->get(Monolog::class);
+        $logger = $this->getApplicationLogger();
         $logger->pushHandler($handler);
 
         try {
@@ -145,7 +146,7 @@ final class PatternsTest extends TestCase
         $this->saveConfig([Config::XML_PATTERNS => 'Foobar123']);
 
         $handler = new TestHandler();
-        $logger = Bootstrap::getObjectManager()->get(Monolog::class);
+        $logger = $this->getApplicationLogger();
         $logger->pushHandler($handler);
 
         try {
@@ -156,6 +157,16 @@ final class PatternsTest extends TestCase
         }
 
         $this->assertFalse($handler->hasNoticeThatContains('exclude patterns changed'));
+    }
+
+    private function getApplicationLogger(): Monolog
+    {
+        $logger = Bootstrap::getObjectManager()->get(LoggerInterface::class);
+        if (!$logger instanceof Monolog) {
+            $this->fail('The application logger is no Monolog instance');
+        }
+
+        return $logger;
     }
 
     private function saveConfig(array $values): void
