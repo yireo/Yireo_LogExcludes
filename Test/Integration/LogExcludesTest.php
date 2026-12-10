@@ -31,7 +31,9 @@ final class LogExcludesTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_logexcludes/general/enabled 0
+     * @magentoConfigFixture current_store yireo_logexcludes/general/enabled 0
      * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     * @magentoConfigFixture current_store yireo_logexcludes/general/patterns LogExcludesTestPattern
      */
     public function testNothingIsExcludedWhenDisabled(): void
     {
@@ -42,8 +44,11 @@ final class LogExcludesTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture current_store yireo_logexcludes/general/enabled 1
      * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     * @magentoConfigFixture current_store yireo_logexcludes/general/min_level 400
      * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     * @magentoConfigFixture current_store yireo_logexcludes/general/patterns LogExcludesTestPattern
      */
     public function testMatchingRecordBelowMinimumLevelIsExcluded(): void
     {
@@ -58,8 +63,11 @@ final class LogExcludesTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture current_store yireo_logexcludes/general/enabled 1
      * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     * @magentoConfigFixture current_store yireo_logexcludes/general/min_level 400
      * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     * @magentoConfigFixture current_store yireo_logexcludes/general/patterns LogExcludesTestPattern
      */
     public function testMatchingCriticalRecordIsWrittenByDefault(): void
     {
@@ -70,8 +78,11 @@ final class LogExcludesTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture current_store yireo_logexcludes/general/enabled 1
      * @magentoConfigFixture default/yireo_logexcludes/general/min_level 600
+     * @magentoConfigFixture current_store yireo_logexcludes/general/min_level 600
      * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     * @magentoConfigFixture current_store yireo_logexcludes/general/patterns LogExcludesTestPattern
      */
     public function testEmergencyRecordIsNeverExcluded(): void
     {
@@ -84,8 +95,11 @@ final class LogExcludesTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture current_store yireo_logexcludes/general/enabled 1
      * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     * @magentoConfigFixture current_store yireo_logexcludes/general/min_level 400
      * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     * @magentoConfigFixture current_store yireo_logexcludes/general/patterns LogExcludesTestPattern
      */
     public function testMatchingRecordAtMinimumLevelIsWritten(): void
     {
@@ -96,7 +110,9 @@ final class LogExcludesTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture current_store yireo_logexcludes/general/enabled 1
      * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     * @magentoConfigFixture current_store yireo_logexcludes/general/min_level 400
      */
     public function testNothingIsExcludedWithoutPatterns(): void
     {
@@ -107,8 +123,11 @@ final class LogExcludesTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture current_store yireo_logexcludes/general/enabled 1
      * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     * @magentoConfigFixture current_store yireo_logexcludes/general/min_level 400
      * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     * @magentoConfigFixture current_store yireo_logexcludes/general/patterns LogExcludesTestPattern
      */
     public function testLevelEnumIsSupported(): void
     {
@@ -121,8 +140,11 @@ final class LogExcludesTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture current_store yireo_logexcludes/general/enabled 1
      * @magentoConfigFixture default/yireo_logexcludes/general/min_level 600
+     * @magentoConfigFixture current_store yireo_logexcludes/general/min_level 600
      * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     * @magentoConfigFixture current_store yireo_logexcludes/general/patterns LogExcludesTestPattern
      */
     public function testExceptionMessageIsExcluded(): void
     {
@@ -135,8 +157,11 @@ final class LogExcludesTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_logexcludes/general/enabled 1
+     * @magentoConfigFixture current_store yireo_logexcludes/general/enabled 1
      * @magentoConfigFixture default/yireo_logexcludes/general/min_level 400
+     * @magentoConfigFixture current_store yireo_logexcludes/general/min_level 400
      * @magentoConfigFixture default/yireo_logexcludes/general/patterns LogExcludesTestPattern
+     * @magentoConfigFixture current_store yireo_logexcludes/general/patterns LogExcludesTestPattern
      */
     public function testApplicationLoggerIsFiltered(): void
     {
