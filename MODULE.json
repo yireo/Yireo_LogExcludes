@@ -31,9 +31,9 @@
         }
     ],
     "tests": {
-        "unit": 11,
-        "integration": 11,
-        "functional": 0
+        "unit": 26,
+        "integration": 33,
+        "functional": 4
     },
     "module_name": "Yireo_LogExcludes",
     "composer_name": "yireo/magento2-log-excludes",
