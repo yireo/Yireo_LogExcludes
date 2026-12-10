@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 10 December 2026
+### Fixed
+- Duplicate exclude patterns no longer count towards the maximum of 50 patterns, and the minimum pattern length is now measured in characters instead of bytes, so patterns with multibyte characters are validated correctly
+
 ## [2.0.0] - 25 November 2026
 ### Changed
 - Settings moved to their own configuration section (`yireo_logexcludes/general/*`), protected by the ACL resource `Yireo_LogExcludes::config`; existing settings from `system/yireo_logexcludes/*` are migrated automatically
