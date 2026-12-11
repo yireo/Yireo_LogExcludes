@@ -56,7 +56,11 @@ final class ConfigTest extends TestCase
     private function createConfig(array $values): Config
     {
         $scopeConfig = $this->createMock(ScopeConfigInterface::class);
-        $scopeConfig->method('getValue')->willReturnCallback(fn (string $path) => $values[$path] ?? null);
+        $scopeConfig->method('getValue')->willReturnCallback(function (string $path, string $scope) use ($values) {
+            $this->assertSame(ScopeConfigInterface::SCOPE_TYPE_DEFAULT, $scope);
+
+            return $values[$path] ?? null;
+        });
 
         return new Config($scopeConfig);
     }

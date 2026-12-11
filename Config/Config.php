@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace Yireo\LogExcludes\Config;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
-use Magento\Store\Model\ScopeInterface;
 use Monolog\Level;
 
 class Config
@@ -20,19 +19,20 @@ class Config
 
     public function isEnabled(): bool
     {
-        return (bool)$this->scopeConfig->getValue(self::XML_ENABLED, ScopeInterface::SCOPE_STORE);
+        return (bool)$this->scopeConfig->getValue(self::XML_ENABLED, ScopeConfigInterface::SCOPE_TYPE_DEFAULT);
     }
 
     public function getMinimumLevel(): int
     {
-        $level = (int)$this->scopeConfig->getValue(self::XML_MIN_LEVEL, ScopeInterface::SCOPE_STORE);
+        $level = (int)$this->scopeConfig->getValue(self::XML_MIN_LEVEL, ScopeConfigInterface::SCOPE_TYPE_DEFAULT);
 
         return in_array($level, Level::VALUES, true) ? $level : Level::Error->value;
     }
 
     public function getPatterns(): array
     {
-        $lines = explode("\n", (string)$this->scopeConfig->getValue(self::XML_PATTERNS, ScopeInterface::SCOPE_STORE));
+        $value = $this->scopeConfig->getValue(self::XML_PATTERNS, ScopeConfigInterface::SCOPE_TYPE_DEFAULT);
+        $lines = explode("\n", (string)$value);
 
         $patterns = [];
         foreach ($lines as $line) {
