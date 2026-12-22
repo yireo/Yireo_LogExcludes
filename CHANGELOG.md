@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.2] - 22 December 2026
+### Fixed
+- Read log exclusion settings at default scope so Magento installation no longer fails with “The default website isn't defined” when the module is enabled.
+
 ## [2.0.1] - 10 December 2026
 ### Fixed
 - Duplicate exclude patterns no longer count towards the maximum of 50 patterns, and the minimum pattern length is now measured in characters instead of bytes, so patterns with multibyte characters are validated correctly
