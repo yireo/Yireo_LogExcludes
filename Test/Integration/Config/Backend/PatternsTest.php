@@ -7,6 +7,7 @@ use Magento\Framework\App\Config\ReinitableConfigInterface;
 use Magento\Framework\App\Config\Storage\WriterInterface;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Logger\Monolog;
+use Magento\Framework\Model\Context;
 use Magento\TestFramework\Helper\Bootstrap;
 use Monolog\Handler\TestHandler;
 use PHPUnit\Framework\TestCase;
@@ -122,7 +123,7 @@ final class PatternsTest extends TestCase
 
         try {
             $logger->info('Before Yireo_LogExcludes: exclude');
-            $backendModel = $this->createBackendModel('FreshPattern123');
+            $backendModel = $this->createBackendModel('FreshPattern123', $logger);
             Bootstrap::getObjectManager()->get(ConfigResource::class)->save($backendModel);
             Bootstrap::getObjectManager()->get(ReinitableConfigInterface::class)->reinit();
             $logger->info('After FreshPattern123');
@@ -151,7 +152,7 @@ final class PatternsTest extends TestCase
         $logger->pushHandler($handler);
 
         try {
-            $backendModel = $this->createBackendModel('Foobar123');
+            $backendModel = $this->createBackendModel('Foobar123', $logger);
             Bootstrap::getObjectManager()->get(ConfigResource::class)->save($backendModel);
         } finally {
             $logger->popHandler();
@@ -191,9 +192,13 @@ final class PatternsTest extends TestCase
         return $patterns;
     }
 
-    private function createBackendModel(string $value): Patterns
+    private function createBackendModel(string $value, ?Monolog $logger = null): Patterns
     {
-        $backendModel = Bootstrap::getObjectManager()->create(Patterns::class);
+        $objectManager = Bootstrap::getObjectManager();
+        $arguments = $logger === null ? [] : [
+            'context' => $objectManager->create(Context::class, ['logger' => $logger]),
+        ];
+        $backendModel = $objectManager->create(Patterns::class, $arguments);
         $backendModel->setPath(Config::XML_PATTERNS);
         $backendModel->setScope('default');
         $backendModel->setScopeId(0);
